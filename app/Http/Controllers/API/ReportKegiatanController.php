@@ -4,7 +4,6 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportKegiatanRequest;
-use App\Http\Resources\ReportKegiatanResource;
 use App\Models\ReportKegiatan;
 use App\Services\ReportKegiatanServices;
 use Illuminate\Http\Request;
@@ -31,6 +30,11 @@ class ReportKegiatanController extends Controller
     public function approve_report(string $report)
     {
         return $this->reportKegiatanServices->approveReport($report);
+    }
+
+    public function reject_report(Request $request, string $report)
+    {
+        return $this->reportKegiatanServices->rejectReport($report, $request->input('message'));
     }
 
     /**

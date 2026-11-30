@@ -82,6 +82,18 @@ class ReportKegiatanServices
         ], Response::HTTP_OK);
     }
 
+    public function rejectReport(string $reportId, string $message)
+    {
+        $report = ReportKegiatan::find($reportId);
+        if (!$report) {
+            throw new HttpException(Response::HTTP_NOT_FOUND, "Data report tidak ditemukan!");
+        }
+        $report->message = $message;
+        $report->status = ReportKegiatan::REJECT;
+        $report->save();
+        return response(['message' => "Berhasil reject report!", 'data' => $report], Response::HTTP_OK);
+    }
+
     function compressImage(UploadedFile $file)
     {
 

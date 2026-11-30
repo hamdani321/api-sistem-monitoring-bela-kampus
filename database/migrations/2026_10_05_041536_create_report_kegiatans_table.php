@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('nomor_hp_pic');
             $table->string('video')->nullable();
             $table->text("deskripsi");
-            $table->enum('status', ["REVIEW", "APPROVE"])->default("REVIEW");
-            $table->text('note');
+            $table->enum('status', ["REVIEW", "APPROVE", "REJECT"])->default("REVIEW");
+            $table->text('message');
             $table->timestamps();
         });
     }
