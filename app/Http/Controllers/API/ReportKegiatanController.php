@@ -28,6 +28,10 @@ class ReportKegiatanController extends Controller
     // {
     //     //
     // }
+    public function approve_report(string $report)
+    {
+        return $this->reportKegiatanServices->approveReport($report);
+    }
 
     /**
      * Store a newly created resource in storage.

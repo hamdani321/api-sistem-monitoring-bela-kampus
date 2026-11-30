@@ -14,9 +14,17 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageManagerInterface;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ReportKegiatanServices
 {
+    private ImageManagerInterface $manager;
+    public function __construct()
+    {
+        $this->manager = ImageManager::usingDriver(Driver::class);
+    }
+
     public function createReportKegiatan(array $dataReport)
     {
         DB::beginTransaction();
@@ -59,10 +67,25 @@ class ReportKegiatanServices
         }
     }
 
+
+    function approveReport(string $report)
+    {
+        $report = ReportKegiatan::find($report);
+        if (!$report) {
+            throw new HttpException(Response::HTTP_NOT_FOUND, "Data report tidak ditemukan!");
+        }
+        $report->status = ReportKegiatan::APPROVE;
+        $report->save();
+        return response([
+            "message" => "Berhasil approve report kegiatan!",
+            'data' => $report
+        ], Response::HTTP_OK);
+    }
+
     function compressImage(UploadedFile $file)
     {
-        $manager = ImageManager::usingDriver(Driver::class);
-        $image = $manager->decodeSplFileInfo($file);
+
+        $image = $this->manager->decodeSplFileInfo($file);
 
         $encoded = $image->encodeUsingFileExtension(
             'webp',

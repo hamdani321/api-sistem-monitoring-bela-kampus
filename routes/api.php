@@ -46,6 +46,7 @@ Route::middleware("auth:sanctum")->group(function () {
     // Route::resource('registrasi', RegistrasiController::class);
     Route::apiResource('registrasi', RegistrasiController::class);
 
+
     //tahun ajaran
     // Route::resource("tahun-ajaran", TahunAjaranController::class);
     Route::apiResource('tahun-ajaran', TahunAjaranController::class);
@@ -58,6 +59,7 @@ Route::middleware("auth:sanctum")->group(function () {
     //Report Kegiatan
     // Route::resource('report-kegiatan', ReportKegiatanController::class);
     Route::apiResource("report-kegiatan", ReportKegiatanController::class);
+    Route::put('approve-report/{report}', [ReportKegiatanController::class, 'approve_report']);
 
     //Registrasi Anggota
     Route::get('registrasi-anggota/{registrasi}', [RegistrasiAnggotaController::class, 'get_anggota_registrasi']);
