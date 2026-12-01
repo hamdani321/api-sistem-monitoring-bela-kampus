@@ -27,14 +27,9 @@ class ReportKegiatanController extends Controller
     // {
     //     //
     // }
-    public function approve_report(string $report)
+    public function handle_report(Request $request, string $report)
     {
-        return $this->reportKegiatanServices->approveReport($report);
-    }
-
-    public function reject_report(Request $request, string $report)
-    {
-        return $this->reportKegiatanServices->rejectReport($report, $request->input('message'));
+        return $this->reportKegiatanServices->handleReport($report, ['status' => $request->input('status'), 'message' => $request->input('message')]);
     }
 
     /**

@@ -61,20 +61,19 @@ class ReportKegiatanServices
             DB::commit();
             return response(['message' => "Berhasil input report kegiatan!", "data" => $reportKegiatan], Response::HTTP_CREATED);
         } catch (Exception $ex) {
-            //throw $th;
             DB::rollBack();
             return response(['message' => "Ada masalah! : " . $ex->getMessage()], Response::HTTP_BAD_REQUEST);
         }
     }
 
-
-    function approveReport(string $report)
+    function handleReport(string $report, array $data)
     {
         $report = ReportKegiatan::find($report);
         if (!$report) {
             throw new HttpException(Response::HTTP_NOT_FOUND, "Data report tidak ditemukan!");
         }
-        $report->status = ReportKegiatan::APPROVE;
+        $report->status = $data['status'];
+        $report->message = $data['message'];
         $report->save();
         return response([
             "message" => "Berhasil approve report kegiatan!",
@@ -82,23 +81,21 @@ class ReportKegiatanServices
         ], Response::HTTP_OK);
     }
 
-    public function rejectReport(string $reportId, string $message)
-    {
-        $report = ReportKegiatan::find($reportId);
-        if (!$report) {
-            throw new HttpException(Response::HTTP_NOT_FOUND, "Data report tidak ditemukan!");
-        }
-        $report->message = $message;
-        $report->status = ReportKegiatan::REJECT;
-        $report->save();
-        return response(['message' => "Berhasil reject report!", 'data' => $report], Response::HTTP_OK);
-    }
+    // public function rejectReport(string $reportId, string $message)
+    // {
+    //     $report = ReportKegiatan::find($reportId);
+    //     if (!$report) {
+    //         throw new HttpException(Response::HTTP_NOT_FOUND, "Data report tidak ditemukan!");
+    //     }
+    //     $report->message = $message;
+    //     $report->status = ReportKegiatan::REJECT;
+    //     $report->save();
+    //     return response(['message' => "Berhasil reject report!", 'data' => $report], Response::HTTP_OK);
+    // }
 
     function compressImage(UploadedFile $file)
     {
-
         $image = $this->manager->decodeSplFileInfo($file);
-
         $encoded = $image->encodeUsingFileExtension(
             'webp',
             quality: 75
