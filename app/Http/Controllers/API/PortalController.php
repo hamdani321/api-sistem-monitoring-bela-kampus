@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RegistrasiPortalRequest;
 use App\Http\Requests\PortalRequest;
 use App\Models\Mahasiswa;
 use App\Models\Portal;
-use App\Models\Sekolah;
 use App\Services\PortalServices;
 use Illuminate\Http\Request;
 
@@ -19,8 +17,6 @@ class PortalController extends Controller
     {
 
         return $this->portalService->getAktifPortal();
-        // $user =  Auth::user();
-
     }
 
     public function get_data_portal(Request $request)
@@ -32,13 +28,17 @@ class PortalController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    // public function create()
-    // {
-    //     //
-    // }
+    public function download_excel(Request $request)
+    {
+        $request->validate(['status' => ['required', 'in:Sudah Registrasi,Belum Registrasi']]);
+        $filters = [
+            'kode_kelas' => $request->query("kode_kelas"),
+            'kode_prodi' => $request->query("kode_prodi"),
+            'status' => $request->query("status"),
+            'portal_id' => $request->query("portal_id")
+        ];
+        return $this->portalService->downloadExcel($filters);
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -61,35 +61,13 @@ class PortalController extends Controller
      */
     public function show(string $id)
     {
-        $dataPortal = Portal::with(['tahun_ajaran', 'registrasi' => function ($queryRegistrasi) {
-            return $queryRegistrasi->with(['mahasiswa', 'registrasi_anggota', 'sekolah']);
-        }])->find($id);
-        $sekolah = Sekolah::get();
-        $mahasiswa = Mahasiswa::with(['registrasi' => function ($queryRegistrasi) use ($dataPortal) {
-            return $queryRegistrasi->where(['portal_id' => $dataPortal->id]);
-        }, 'registrasi_anggota' => function ($queryRegistrasiAnggota) use ($dataPortal) {
-            return $queryRegistrasiAnggota->where(['portal_id' => $dataPortal->id]);
-        }])->get();
-        return response()->json([
-            'success' => true,
-            'message' => "Data portal ditemukan!",
-            "data" => [
-                'portal' => $dataPortal,
-                'sekolah' => $sekolah,
-                'mahasiswa' => $mahasiswa
-            ]
-        ]);
+        // return response(['data' => "dklfjakl"]);
+        return $this->portalService->findPortal($id);
     }
 
     public function get_portal_by_id(string $portalId)
     {
-        // $portal = $this->portalService->getPortalById($portalId);
         return $this->portalService->getPortalById($portalId);
-        // return response()->json([
-        //     'success' => true,
-        //     'message' => "Data portal ditemukan!",
-        //     "data" => $portal
-        // ]);
     }
 
     /**

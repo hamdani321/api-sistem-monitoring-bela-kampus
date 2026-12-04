@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Exports\MahasiswaExport;
+use App\Jobs\ProcessMahasiswaExport;
+use App\Models\Kelas;
 use App\Models\Mahasiswa;
 use App\Models\Portal;
+use App\Models\Prodi;
 use App\Models\Registrasi;
 use App\Models\RegistrasiAnggota;
 use App\Models\Sekolah;
@@ -12,6 +16,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PortalServices
 {
@@ -98,5 +103,38 @@ class PortalServices
             'data' => $portal,
         ], 201);
         // return response()->json();
+    }
+
+    public function findPortal(string $id)
+    {
+        $dataPortal = Portal::with(['tahun_ajaran', 'registrasi' => function ($queryRegistrasi) {
+            return $queryRegistrasi->with(['mahasiswa', 'registrasi_anggota', 'sekolah']);
+        }])->find($id);
+        $sekolah = Sekolah::get();
+        $mahasiswa = Mahasiswa::with(['registrasi' => function ($queryRegistrasi) use ($dataPortal) {
+            return $queryRegistrasi->where(['portal_id' => $dataPortal->id]);
+        }, 'registrasi_anggota' => function ($queryRegistrasiAnggota) use ($dataPortal) {
+            return $queryRegistrasiAnggota->where(['portal_id' => $dataPortal->id]);
+        }])->get();
+        $kelas = Kelas::orderBy('nama', 'ASC')->get();
+        $prodi = Prodi::get();
+        return response()->json([
+            'success' => true,
+            'message' => "Data portal ditemukan!",
+            "data" => [
+                'portal' => $dataPortal,
+                'sekolah' => $sekolah,
+                'mahasiswa' => $mahasiswa,
+                "kelas" => $kelas,
+                'prodi' => $prodi
+            ]
+        ]);
+    }
+
+    public function downloadExcel(array $filters)
+    {
+        // ProcessMahasiswaExport::dispatch($filters);
+        // return response(['message' => "Export sedang diproses!"]);
+        return Excel::download(new MahasiswaExport($filters), "mahasiswa.xlsx");
     }
 }

@@ -41,7 +41,7 @@ class SekolahRequest extends FormRequest
         // return parent::messages();
         return [
             "*.required" => ":attribute tidak boleh kosong!",
-            'email.email' => ":attribute harus berupa email!",
+            'email.email' => ":attribute tidak valid!",
             "*.unique" => ":attribute sudah digunakan",
             '*.numeric' => ":attribute harus berupa angka!"
         ];
